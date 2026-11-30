@@ -8,6 +8,11 @@
 - **Result:** Documentation review and diff checks passed; changes committed and pushed.
 
 - **Entered by:** Graham Johnson
+- **Prompt:** Pull the latest changes from GitHub, read `AGENTS.md` and `spec.md` carefully, create `estimator.py` with pure Tkinter-independent geometry, paint quantities, 5-gallon bucket optimization, labor hours, cost calculations, and field-specific `ValueError` validation; do not create `app.py`.
+- **Changed:** Pulled the latest `main`, implemented typed project/room inputs and structured room/project results in `estimator.py`, and corrected Validation Case 2's expected values in `spec.md` to match its stated wall-area formula after confirming that resolution with the user. No `app.py` was created.
+- **Result:** The documented calculation cases, property-relevant aggregates, edge cases, exact specified room validation messages, settings validation, and Python syntax checks passed.
+
+- **Entered by:** Graham Johnson
 - **Prompt:** Pull the latest changes from GitHub, read `spec.md`, and without writing application code, expand the Validation plan by adding a fourth hand-worked test case for a multi-coat high-ceiling room with custom rates, plus concrete edge cases for zero openings, deductions larger than wall area, and zero-area input handling. Log the work, commit, and push.
 - **Changed:** Pulled the latest `main` from GitHub. Added a fully calculated high-ceiling New Drywall case with custom material/labor rates, three finish coats, waste, and trim, plus the three requested edge cases and expected UI/calculation behavior. Updated this prompt log. No application code was changed.
 - **Result:** Worked as requested; documentation-only changes were reviewed, committed, and pushed.

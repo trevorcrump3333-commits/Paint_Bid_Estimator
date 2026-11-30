@@ -340,8 +340,8 @@ All expected values use feet (ft), square feet (sq ft), gallons (gal), linear fe
 
 2. **Ceiling included**
    - 12 ft length, 12 ft width, 8 ft height, include ceiling, no openings, repaint, 2 finish coats, 10% waste.
-   - Gross wall: 320.00 sq ft; net wall: 320.00 sq ft; ceiling: 144.00 sq ft; total: 464.00 sq ft.
-   - Finish: 3 gal; primer: 0 gal.
+   - Gross wall: 384.00 sq ft; net wall: 384.00 sq ft; ceiling: 144.00 sq ft; total: 528.00 sq ft.
+   - Finish: 4 gal; primer: 0 gal.
 
 3. **New drywall bucket optimization**
    - 20 ft length, 20 ft width, 8 ft height, include ceiling, no openings, new drywall, 2 finish coats, 10% waste.
