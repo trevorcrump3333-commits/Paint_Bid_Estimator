@@ -7,6 +7,11 @@
 - **Changed:** Expanded `spec.md` with `ttk` widget mappings, the main window's grid layout, keyboard/focus behavior, and exact validation messages. Excessive opening deductions retain the existing clamp-to-zero calculation and produce a non-blocking warning. No application code was changed.
 - **Result:** Worked as requested; documentation updated after confirming the latest `main` was already pulled.
 
+- **Entered by:** Abby
+- **Prompt:** Read `spec.md` and critically review the full specification for remaining ambiguities in UI behavior or user workflow. Add at least three new design review items and the team's Accepted/Rejected decisions to Design review, without writing code; log the work, commit, and push.
+- **Changed:** Added five accepted/rejected workflow decisions to `spec.md` and aligned the tab sequence, room selection, button availability, calculation/export scope, and removal confirmation behavior. No application code was changed.
+- **Result:** Worked as requested; documentation changes were reviewed, committed, and pushed.
+
 - **Entered by:** Trevor Crump
 - **Prompt:** Read spec.md and finish the project specification so it is ready to build, without writing application code.
 - **Changed:** Expanded `spec.md` with scope, UI behavior, input validation, display/export requirements, module boundaries, design review, validation cases, acceptance criteria, and team workflow.

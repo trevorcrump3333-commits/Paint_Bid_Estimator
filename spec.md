@@ -154,17 +154,19 @@ The application uses one standard Tkinter window and only the Python standard li
 - Expand the two main columns and the room-list/quote-summary rows when the window is resized. Do not allow the status message to cover or replace an input widget.
 
 ### Keyboard and Focus Flow
-- On launch, focus the Room Name entry. Tab moves through the six Project & Rates entries in their visual row-major order, then through the Room Details widgets in the order listed above, then the Rooms Treeview, Add Room, Edit Room, Remove Room, Calculate, Export CSV, and Export Text. Shift+Tab traverses this sequence in reverse.
+- On launch, focus the Room Name entry. The cyclic Tab sequence is: the six Project & Rates entries in their visual row-major order; the Room Details widgets in the order listed above; the Rooms Treeview; Add Room; Edit Room; Remove Room; Calculate; Export CSV; and Export Text. From the initial Room Name focus, Tab advances to Length; after Export Text, Tab wraps to Project / Client Name. Shift+Tab traverses this sequence in reverse.
 - Space toggles a focused checkbutton. Arrow keys change a focused read-only combobox selection or move the Treeview selection. Return activates a focused button. Selecting a Treeview row loads it into the Room Details widgets; it does not save edits.
 - Return in a Room Details entry invokes Add Room when no existing room is selected, or Edit Room when a room is selected. The action follows the same validation rules as its button.
 - When validation fails, do not change the stored room or quote. Show the applicable message in the status label, focus the first invalid widget in the focus order, and select all text in that widget if it is an entry. Correcting a value and retrying clears or replaces the prior message.
 - After successful Add Room, clear the room fields to their defaults and focus Room Name. After successful Edit Room, retain the edited room as the selection and focus the Room Name entry. After successful Remove Room confirmation, select the next available room (or clear the room fields if none remain) and recalculate.
+- The Remove Room confirmation dialog names the selected room and offers confirmation or cancellation; cancellation leaves all application state unchanged.
 
 ### Screen Behavior
 - `Add Room` adds a room only after its values pass validation; room names must be unique within the project, ignoring leading/trailing whitespace and letter case.
 - `Edit Room` updates only the selected room and only after validation succeeds. `Remove Room` removes only the selected room and recalculates totals after confirmation.
-- `Calculate` validates project settings and all active room values before refreshing the quote.
-- Export buttons are disabled or show a validation message unless at least one valid room exists.
+- Edit and Remove are disabled when no room is selected. Selecting a different room loads its stored values and discards unfinished form edits without saving them or prompting.
+- `Calculate` validates project settings and all committed room values before refreshing the quote; it does not save or include unfinished Room Details form values.
+- Export buttons are disabled when the committed room list is empty. Otherwise, each export validates project settings and committed room values before opening its save dialog; unfinished Room Details form values are not saved or included. Canceling the save dialog creates no file and leaves application state unchanged.
 - Use explicit units in all labels and visible numeric values. With no rooms, show 0.00 sq ft, 0 gal primer, 0 gal finish, 0.00 hr labor, and $0.00 material/labor/bid totals.
 
 ### Project and Rate Fields
@@ -252,6 +254,11 @@ Show gross wall area, opening deductions, net paintable wall area, ceiling area,
 - Net wall area is clamped at 0 sq ft; ceiling area remains independent.
 - The 5-gallon bucket discount applies only to finish paint.
 - Tax, profit markup, and sales tax settings are intentionally outside scope.
+- **Startup focus versus tab order — Accepted:** Keep Room Name as the initial focus. The tab sequence is cyclic and follows the listed order: from initial Room Name, Tab advances to Length; after Export Text, it wraps to Project / Client Name and continues through the six project fields before Room Name. **Rejected:** Moving startup focus to Project / Client Name.
+- **Selecting a room with an unfinished form edit — Accepted:** Selecting a different room immediately loads that room's stored values and discards unfinished form edits without a confirmation prompt. Selection alone never saves edits. **Rejected:** Adding a discard-confirmation dialog.
+- **Edit and Remove without a selection — Accepted:** Keep Edit Room and Remove Room disabled until a room is selected; Add Room remains available. **Rejected:** Leaving these buttons enabled and showing an error after activation.
+- **Calculation and export with unfinished room entries — Accepted:** Calculate and export use committed room records and current project settings only; values still in the Room Details form are not silently saved or included. Validate project settings and committed rooms before calculating or opening an export dialog. Canceling an export save dialog creates no file and changes no application state. **Rejected:** Implicitly saving the form or exporting a partially entered room.
+- **Removing a room — Accepted:** Remove Room opens a confirmation dialog naming the selected room, with Cancel as the default action. Cancel leaves the room list, selection, form, and quote unchanged; confirming removes the room and follows the existing next-room selection/recalculation behavior. **Rejected:** Deleting immediately on the first click.
 
 ## Validation Plan
 Run `python test_validation.py` after implementation and after every later code change.
