@@ -1,0 +1,297 @@
+# Residential Painting & Drywall Bid Estimator — Project Specification
+
+## Purpose
+Residential painting contractors and estimators often calculate room square footage, window/door deductions, paint gallon requirements, and labor hours by hand or in error-prone spreadsheets. This desktop application calculates accurate net paintable surface area, primer and finish paint quantities (including 5-gallon bucket optimization), estimated labor hours, and an itemized client bid across multiple rooms.
+
+## Users
+- **Primary User:** Small residential painting contractors, estimators, and project managers who bid interior repaint and new-drywall projects.
+- **What They Already Know:** Basic room dimensions (length, width, ceiling height), standard door/window counts, local paint prices per gallon, and crew hourly labor rates. They do not need programming knowledge.
+
+## Platform and Structure
+- **Platform:** Python 3 Desktop Application built with `Tkinter` (standard library, zero external dependency issues across Mac and Windows).
+- **Entry Point:** `python app.py`
+- **Repository File Structure:**
+  - `app.py` — Main Tkinter GUI, multi-room input forms, quote display, and CSV/text export.
+  - `estimator.py` — Pure calculation engine (geometry, surface area deductions, gallon rounding, bucket optimization, labor & cost math) isolated from the UI for easy testing.
+  - `test_validation.py` — Automated test script running all validation cases, property checks, and edge cases from `spec.md`.
+  - `spec.md` — Project specification, design review, validation plan, and team workflow.
+  - `AGENTS.md` — Team coding agent rules.
+  - `prompts.md` — Running log of all teammate prompts and agent actions.
+
+## Inputs
+1. **Project & Rate Settings (Global):**
+   - Project / Client Name (text)
+   - Primer Cost per Gallon ($ USD, default: $28.00)
+   - Finish Paint Cost per Gallon ($ USD, default: $45.00)
+   - 5-Gallon Bucket Discount ($ USD off per 5-gal bucket vs. 5 single gallons, default: $15.00)
+   - Labor Rate per Hour ($ USD/hr, default: $55.00)
+   - Waste / Contingency Factor (%, default: 10%)
+2. **Room-by-Room Inputs (Add/Edit/Remove multiple rooms):**
+   - Room Name (e.g., "Living Room", "Master Bedroom")
+   - Length (ft), Width (ft), Ceiling Height (ft)
+   - Include Ceiling? (Yes/No checkbox)
+   - Surface Condition: `Repaint (Good Condition)` (0 primer coats) or `New Drywall / Bare Patch` (1 PVA primer coat)
+   - Finish Coats (integer: 1, 2, or 3; default: 2)
+   - Standard Doors Count (integer >= 0; 21 sq ft deduction each)
+   - Standard Windows Count (integer >= 0; 15 sq ft deduction each)
+   - Baseboard / Trim Linear Feet (ft >= 0; optional trim painting toggle)
+
+## Calculations
+1. **Gross Wall Area (sq ft):**
+   $$\text{Gross Wall Area} = 2 \times (\text{Length} + \text{Width}) \times \text{Height}$$
+2. **Openings Deduction (sq ft):**
+   $$\text{Deduction} = (\text{Doors} \times 21\text{ sq ft}) + (\text{Windows} \times 15\text{ sq ft})$$
+3. **Net Paintable Wall Area (sq ft):**
+   $$\text{Net Wall Area} = \max(0, \text{Gross Wall Area} - \text{Deduction})$$
+4. **Ceiling Area (sq ft):**
+   $$\text{Ceiling Area} = \text{Length} \times \text{Width} \quad (\text{if Include Ceiling is checked, else } 0)$$
+5. **Total Paintable Area (sq ft):**
+   $$\text{Total Area} = \text{Net Wall Area} + \text{Ceiling Area}$$
+6. **Primer Gallons Required:**
+   - Coverage rate: $350\text{ sq ft/gal}$ (applied only if Surface Condition is `New Drywall / Bare Patch`).
+   - $\text{Raw Primer Gallons} = \frac{\text{Total Area}}{350} \times (1 + \frac{\text{Waste \%}}{100})$, rounded up to the nearest whole gallon (`math.ceil`).
+7. **Finish Paint Gallons Required:**
+   - Coverage rate: $375\text{ sq ft/gal}$ per coat.
+   - $\text{Raw Finish Gallons} = \frac{\text{Total Area} \times \text{Finish Coats}}{375} \times (1 + \frac{\text{Waste \%}}{100})$, rounded up to the nearest whole gallon (`math.ceil`).
+8. **5-Gallon Bucket Optimization & Material Cost ($ USD):**
+   - For any paint total $\ge 5$ gallons, group into 5-gallon buckets (`gallons // 5`) plus single gallons (`gallons % 5`).
+   - $\text{Finish Material Cost} = (\text{Buckets} \times (5 \times \text{Gal Price} - \text{Bucket Discount})) + (\text{Singles} \times \text{Gal Price})$.
+   - $\text{Primer Material Cost} = \text{Primer Gallons} \times \text{Primer Price}$.
+9. **Labor Hours & Labor Cost ($ USD):**
+   - Production rates: $150\text{ sq ft/hr}$ per coat for walls/ceilings (includes cutting in and rolling), plus $0.5\text{ hr}$ prep per room ($1.0\text{ hr}$ if New Drywall) and $40\text{ linear ft/hr}$ if trim is included.
+   - $\text{Labor Cost} = \text{Total Labor Hours} \times \text{Labor Rate}$.
+
+### Per-Room Labor Formula
+For each room:
+
+$$
+\text{Coating Hours}
+= \frac{\text{Total Area}}{150\text{ sq ft/hr}}
+\times
+\left(
+\text{Finish Coats}
++
+\begin{cases}
+1 & \text{if New Drywall / Bare Patch}\\
+0 & \text{if Repaint (Good Condition)}
+\end{cases}
+\right)
+$$
+
+$$
+\text{Prep Hours}
+=
+\begin{cases}
+1.0 & \text{if New Drywall / Bare Patch}\\
+0.5 & \text{if Repaint (Good Condition)}
+\end{cases}
+$$
+
+$$
+\text{Trim Hours}
+=
+\begin{cases}
+\frac{\text{Trim Linear Feet}}{40\text{ linear ft/hr}}
+& \text{if trim painting is included}\\
+0 & \text{otherwise}
+\end{cases}
+$$
+
+$$
+\text{Room Labor Hours}
+= \text{Coating Hours} + \text{Prep Hours} + \text{Trim Hours}
+$$
+
+$$
+\text{Total Labor Hours} = \sum \text{Room Labor Hours}
+$$
+
+$$
+\text{Labor Cost} = \text{Total Labor Hours} \times \text{Labor Rate per Hour}
+$$
+
+## Project Totals and Rounding
+- Calculate gross area, deductions, net area, ceiling area, room paint gallons, and room labor independently for each room.
+- Apply the waste factor separately before rounding paint gallons for each room.
+- Sum whole primer gallons across drywall rooms and sum whole finish gallons across all rooms.
+- Sum labor hours across rooms without rounding room labor first.
+- Display project totals rounded only at the final display; do not round intermediate calculations.
+- Use the aggregate finish gallon total for 5-gallon bucket optimization.
+- Primer gallons do not receive 5-gallon bucket pricing.
+
+## Scope
+### Included
+- Add, edit, and remove rooms in one desktop project.
+- Enter project-wide material and labor rates.
+- Calculate room and project area, paint, labor, material, and bid totals.
+- Export the itemized estimate as a text file and as CSV.
+- Validate required and invalid numeric inputs before calculating.
+
+### Not Included
+- Persisting projects to a database or automatically loading a previous project.
+- Geographic tax rules, sales tax, profit markup, discounts beyond the configured 5-gallon bucket discount, or subcontractor fees.
+- Interior/exterior distinctions, wall texture complexity, moving furniture, custom heights per wall, spraying, specialty coatings, wall repair beyond the declared prep condition, or bid e-signatures.
+
+## User Interface
+The application uses a standard Tkinter window with no required third-party packages.
+
+### Window and Navigation
+- Provide a multi-room form, a quote panel, and `Calculate`, `Add Room`, `Edit Room`, `Remove Room`, `Export CSV`, and `Export Text` actions.
+- Use explicit units in all labels and visible numeric values.
+- Selecting a room row or list item loads that room into editable fields.
+- `Add Room` adds a room only after its values pass validation; room names must be unique within the project, ignoring leading/trailing whitespace and letter case.
+- `Edit Room` updates the selected room.
+- `Remove Room` removes only the selected room and recalculates totals after confirmation.
+- With no rooms, show 0.00 sq ft, 0 gal primer, 0 gal finish, 0.00 hr labor, and $0.00 material/labor/bid totals.
+
+### Project and Rate Fields
+- `Project / Client Name`: optional text; blank exports as `Unnamed Project`.
+- `Primer Cost per Gallon (USD/gal)`: default $28.00.
+- `Finish Paint Cost per Gallon (USD/gal)`: default $45.00.
+- `5-Gallon Bucket Discount (USD/bucket)`: default $15.00.
+- `Labor Rate per Hour (USD/hr)`: default $55.00.
+- `Waste / Contingency Factor (%)`: default 10%.
+
+### Room Fields
+- `Room Name`: required text.
+- `Length (ft)`, `Width (ft)`, `Ceiling Height (ft)`: required numbers greater than 0.
+- `Include Ceiling`: unchecked by default.
+- `Surface Condition`: Repaint (Good Condition) by default.
+- `Finish Coats`: 1, 2, or 3; default 2.
+- `Standard Doors Count`: whole number 0 or greater.
+- `Standard Windows Count`: whole number 0 or greater.
+- `Baseboard / Trim Linear Feet (ft)`: optional; 0 or greater. Blank is equivalent to 0.
+- `Paint Trim`: checkbox; unchecked by default.
+
+### Quote Panel
+Show gross wall area, opening deductions, net paintable wall area, ceiling area, total paintable area, primer gallons, finish gallons, finish bucket count and remainder single-gallon count, primer material cost, finish material cost, total material cost, total labor hours, labor cost, and bid total.
+
+## Input Validation and Error Handling
+- Reject negative lengths, widths, heights, counts, trim feet, costs, labor rates, bucket discounts, or waste factors.
+- Allow waste factors only from 0% through 100%.
+- Reject non-integer finish coat and opening count values.
+- Reject a bucket discount greater than 5 times the finish paint price.
+- Reject blank or duplicate room names.
+- For numeric parse failures, show the field name and accepted unit/range in a visible validation message.
+- Do not perform or display calculations until all required project and active room values are valid.
+- Clamp net paintable wall area to 0 sq ft when opening deductions exceed gross wall area.
+- Never silently substitute 0 for an invalid positive-length or required rate field.
+- `Calculate` should leave existing values unchanged if validation fails and focus the first invalid field.
+- Export actions are disabled or produce a validation message unless at least one valid room exists.
+- Use only the Python standard library.
+
+## Display and Export Formatting
+- Length, width, height, trim feet, opening deductions, and areas: 2 decimal places with units.
+- Waste factor: 1 decimal place plus `%`.
+- Gallon quantities: whole gallons.
+- Labor hours: 2 decimal places.
+- Currency: 2 decimal places with a `$` prefix.
+- Negative project values must never be displayed.
+- CSV exports include project name, room name, dimensions, ceiling, condition, finish coats, doors, windows, trim feet, paint trim, gross wall sq ft, opening deduction sq ft, net wall sq ft, ceiling sq ft, total paintable sq ft, primer gallons, finish gallons, room labor hr, and project totals in a final summary row.
+- Text exports contain project name, project/rate settings, room-by-room itemized calculations, material/labor totals, and bid total.
+- User-selected export paths may be `.csv` or `.txt`; do not add an extension automatically.
+
+## Architecture and Modules
+### estimator.py
+- Keep geometry and financial calculations pure and independent of Tkinter.
+- Define dataclasses or dictionaries for project settings and room inputs.
+- Return structured room results and project totals for testable calculation.
+- Raise `ValueError` with a field-specific message for invalid inputs.
+- No file I/O, Tkinter imports, or display formatting.
+
+### app.py
+- Own Tkinter widgets, validation presentation, room list state, and export dialogs.
+- Call estimator functions and consume structured results.
+- Keep export formatting and display formatting in the UI layer.
+- Recalculate after add/edit/remove or when `Calculate` is pressed.
+
+### test_validation.py
+- Run as `python test_validation.py`.
+- Execute every validation case, property check, and edge case in this specification.
+- Use no third-party test packages.
+- Exit nonzero if any case fails.
+
+## Design Review
+- `Tkinter` keeps setup simple and uses only the Python standard library.
+- Geometry and pricing are separate from the UI so every formula can be unit tested.
+- Room gallons are waste-adjusted and rounded up individually before project aggregation.
+- Finish gallons are bucket-optimized at project level; primer gallons are never bucket-priced.
+- New drywall adds one primer application coat and 1.0 hr prep; repaint adds no primer and 0.5 hr prep.
+- Net wall area is clamped at 0 sq ft; ceiling area remains independent.
+- The 5-gallon bucket discount applies only to finish paint.
+- Tax, profit markup, and sales tax settings are intentionally outside scope.
+
+## Validation Plan
+Run `python test_validation.py` after implementation and after every later code change.
+
+All expected values use feet (ft), square feet (sq ft), gallons (gal), linear feet (linear ft), labor hours (hr), and US dollars (USD).
+
+### Required Validation Cases
+1. **Standard repaint room**
+   - 10 ft length, 12 ft width, 8 ft height, no ceiling, 1 door, 2 windows, repaint, 2 finish coats, 10% waste, no trim.
+   - Gross wall: 352.00 sq ft; deduction: 51.00 sq ft; net wall: 301.00 sq ft; ceiling: 0.00 sq ft; total: 301.00 sq ft.
+   - Primer: 0 gal; finish: 2 gal; labor: 4.51 hr.
+
+2. **Ceiling included**
+   - 12 ft length, 12 ft width, 8 ft height, include ceiling, no openings, repaint, 2 finish coats, 10% waste.
+   - Gross wall: 320.00 sq ft; net wall: 320.00 sq ft; ceiling: 144.00 sq ft; total: 464.00 sq ft.
+   - Finish: 3 gal; primer: 0 gal.
+
+3. **New drywall bucket optimization**
+   - 20 ft length, 20 ft width, 8 ft height, include ceiling, no openings, new drywall, 2 finish coats, 10% waste.
+   - Total paintable: 1,040.00 sq ft; primer: 4 gal; finish: 7 gal.
+   - Grouping: 1 bucket of 5 gal and 2 single gallons.
+   - Finish material cost at $45.00/gal and $15.00/bucket: $300.00 USD.
+   - Labor: 21.80 hr.
+
+4. **Exact bucket boundary**
+   - Finish gallon total exactly 5 gal.
+   - Grouping: 1 bucket of 5 gal and 0 singles.
+   - Finish material cost at $45.00/gal and $15.00/bucket: $210.00 USD.
+
+5. **Opening deduction clamp**
+   - 10 ft length, 10 ft width, 8 ft height, no ceiling, 100 doors, repaint, 2 finish coats.
+   - Gross wall: 320.00 sq ft; net wall: 0.00 sq ft; total: 0.00 sq ft.
+   - Primer: 0 gal; finish: 0 gal; labor: 0.50 hr.
+
+6. **Trim labor**
+   - 10 ft length, 10 ft width, 8 ft height, no ceiling, no openings, repaint, 1 finish coat, 100.00 linear ft trim, trim painting included, 0% waste.
+   - Area: 320.00 sq ft; painting: 2.13 hr; prep: 0.50 hr; trim: 2.50 hr; total: 5.13 hr.
+
+7. **Project aggregate finish gallons**
+   - Two 10 ft by 10 ft rooms at 8 ft height, no ceilings or openings, repaint, 1 finish coat, 10% waste.
+   - Each room finish: 1 gal; project finish: 2 gal; no 5-gallon bucket is purchased.
+
+### Property Checks
+- Gross wall area equals `2 * (length + width) * height`.
+- Opening deduction equals `door count * 21 sq ft + window count * 15 sq ft`.
+- Net wall area is 0 or greater and never exceeds gross wall area.
+- Ceiling area is 0 unless included.
+- Primer gallons are 0 for repaint rooms.
+- Nonzero paint totals are positive integers equal to `ceil(raw gallons)`.
+- Bucket count plus single gallons equals the project finish gallon total.
+- Bucket material cost follows the formula in this specification.
+- Labor cost equals total labor hours multiplied by the configured labor rate within displayed precision.
+- Project bid total equals material cost plus labor cost.
+- Removing or editing a room never changes another room's stored inputs.
+- CSV and text exports include every currently valid room and final project totals.
+
+### Build Acceptance
+- `python app.py` launches on Python 3.
+- `python test_validation.py` passes with no failures.
+- All required validation cases and property checks are represented in `test_validation.py`.
+- Users can add, edit, remove, calculate, and export rooms.
+- A room or project can be exported without third-party dependencies.
+- All displayed/exported quantities retain US Customary units.
+- No external package install is required.
+
+## Team Workflow
+- Before starting a task, read `spec.md` and run `git pull`.
+- Do not write application code until this specification is complete and reviewed.
+- Implement estimator logic and validation first, then wire it into Tkinter.
+- Add or update validation cases in `test_validation.py` for every calculation behavior change.
+- Run `python test_validation.py` after every code change before committing.
+- Do not fix unrelated pre-existing issues.
+- Keep `spec.md`, `AGENTS.md`, and `prompts.md` in sync with confirmed behavior.
+- Record every teammate prompt or agent action in `prompts.md` with the Git-configured user name, requested change, changed files, and result.
+- Commit and push only passing changes; never amend a commit unless explicitly requested.
