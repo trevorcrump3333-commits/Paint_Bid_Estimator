@@ -43,3 +43,8 @@
 - **Prompt:** Read spec.md and finish the project specification so it is ready to build, without writing application code.
 - **Changed:** Expanded `spec.md` with scope, UI behavior, input validation, display/export requirements, module boundaries, design review, validation cases, acceptance criteria, and team workflow.
 - **Result:** Spec review complete; no application code was changed.
+
+- **Entered by:** Abby
+- **Prompt:** Pull the latest changes from GitHub, read AGENTS.md, spec.md, and estimator.py, create app.py with the specified Tkinter layout, workflows, validation, warning messages, and focus flow; run `python test_validation.py`, log the work, commit, and push.
+- **Changed:** Pulled the latest `main` and created `app.py` with the two-column Tkinter/ttk interface, project and room validation, add/edit/remove/calculate flows, quote summary, keyboard focus handling, non-blocking opening-deduction warnings, and exact CSV/text quote exports. Calculate refreshes the committed quote without discarding unfinished Room Details edits.
+- **Result:** The 15 validation tests passed with `python3 test_validation.py`; `python test_validation.py` could not run because this environment has no `python` executable. Python 3 compilation, CSV/text formatting checks, Tk widget-construction smoke check, and diff whitespace checks passed.
