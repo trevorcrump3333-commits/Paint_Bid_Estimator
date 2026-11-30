@@ -58,3 +58,8 @@
 - **Prompt:** Pull the latest GitHub changes, run `python test_validation.py`, inspect all outputs, add a Validation Results section to `spec.md` covering all eight validation cases, property checks, and edge cases, log the work, commit, and push.
 - **Changed:** Pulled the latest `main`, ran the validation suite, recorded actual calculation outputs and match status for all eight required cases, summarized property-check and export results, and documented actual edge-case outputs and the limits of headless GUI validation in `spec.md`. Added this prompt-log entry. No application code was changed.
 - **Result:** `python` was unavailable in this environment, so the exact requested command could not start; `python3 test_validation.py` passed all 18 tests. Actual outputs matched all eight case expectations, all exercised property checks and edge cases passed, and the test suite's export checks passed.
+
+- **Entered by:** Trevor Crump
+- **Prompt:** In `app.py`, tighten the vertical padding slightly so Add Room, Edit Room, and the bottom row of Quote Summary are completely visible without clipping on macOS. Run `python3 test_validation.py`, log this in `prompts.md`, commit, and push to GitHub.
+- **Changed:** Reduced vertical padding in Room Details, Rooms, and Quote Summary, including the room fields/action row and summary cells. Kept the specified 12 px outer padding unchanged.
+- **Result:** All 18 tests passed with `python3 test_validation.py`; `app.py` compiled, and a Tk geometry check at the 1200 x 850 launch size confirmed the room action buttons and Quote Summary bottom row fit within their panels.

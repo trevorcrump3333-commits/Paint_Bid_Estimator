@@ -145,7 +145,7 @@ class PaintBidEstimatorApp:
             self.project_field_widgets[label] = entry
             self.project_entries.append(entry)
 
-        details = ttk.LabelFrame(content, text="Room Details", padding=8)
+        details = ttk.LabelFrame(content, text="Room Details", padding=(8, 5))
         details.grid(row=1, column=0, sticky="nsew", padx=(0, 4), pady=(0, 8))
         details.columnconfigure(1, weight=1)
         room_fields = (
@@ -165,7 +165,7 @@ class PaintBidEstimatorApp:
         for row, (label, variable, kind) in enumerate(room_fields):
             if kind not in ("check",):
                 ttk.Label(details, text=label).grid(
-                    row=row, column=0, sticky="w", padx=(2, 8), pady=3
+                    row=row, column=0, sticky="w", padx=(2, 8), pady=2
                 )
             if kind == "entry":
                 widget = ttk.Entry(details, textvariable=variable)
@@ -187,12 +187,12 @@ class PaintBidEstimatorApp:
                     state="readonly",
                     width=8,
                 )
-            widget.grid(row=row, column=1, sticky="ew", pady=3)
+            widget.grid(row=row, column=1, sticky="ew", pady=2)
             self.room_widgets.append(widget)
 
         room_actions = ttk.Frame(details)
         room_actions.grid(
-            row=len(room_fields), column=0, columnspan=2, sticky="ew", pady=(8, 0)
+            row=len(room_fields), column=0, columnspan=2, sticky="ew", pady=(5, 0)
         )
         room_actions.columnconfigure((0, 1), weight=1)
         self.add_button = ttk.Button(room_actions, text="Add Room", command=self.add_room)
@@ -202,7 +202,7 @@ class PaintBidEstimatorApp:
         )
         self.edit_button.grid(row=0, column=1, sticky="ew", padx=(4, 0))
 
-        rooms_frame = ttk.LabelFrame(content, text="Rooms", padding=8)
+        rooms_frame = ttk.LabelFrame(content, text="Rooms", padding=(8, 5))
         rooms_frame.grid(row=1, column=1, sticky="nsew", padx=(4, 0), pady=(0, 8))
         rooms_frame.rowconfigure(0, weight=1)
         rooms_frame.columnconfigure(0, weight=1)
@@ -240,9 +240,9 @@ class PaintBidEstimatorApp:
             command=self.remove_room,
             state="disabled",
         )
-        self.remove_button.grid(row=1, column=0, sticky="w", pady=(8, 0))
+        self.remove_button.grid(row=1, column=0, sticky="w", pady=(5, 0))
 
-        summary = ttk.LabelFrame(content, text="Quote Summary", padding=8)
+        summary = ttk.LabelFrame(content, text="Quote Summary", padding=(8, 5))
         summary.grid(row=2, column=0, columnspan=2, sticky="nsew", pady=(0, 8))
         for column in range(4):
             summary.columnconfigure(column, weight=1, uniform="summary")
@@ -270,7 +270,7 @@ class PaintBidEstimatorApp:
                 column=index % 4,
                 sticky="nsew",
                 padx=6,
-                pady=5,
+                pady=3,
             )
             ttk.Label(field, text=label, wraplength=230).grid(
                 row=0, column=0, sticky="w"
@@ -278,7 +278,7 @@ class PaintBidEstimatorApp:
             value = tk.StringVar()
             self.summary_vars[key] = value
             ttk.Label(field, textvariable=value, font=("TkDefaultFont", 10, "bold")).grid(
-                row=1, column=0, sticky="w", pady=(2, 0)
+                row=1, column=0, sticky="w", pady=(1, 0)
             )
 
         actions = ttk.Frame(content)
