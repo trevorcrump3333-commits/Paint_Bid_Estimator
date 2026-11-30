@@ -48,3 +48,8 @@
 - **Prompt:** Pull the latest changes from GitHub, read AGENTS.md, spec.md, and estimator.py, create app.py with the specified Tkinter layout, workflows, validation, warning messages, and focus flow; run `python test_validation.py`, log the work, commit, and push.
 - **Changed:** Pulled the latest `main` and created `app.py` with the two-column Tkinter/ttk interface, project and room validation, add/edit/remove/calculate flows, quote summary, keyboard focus handling, non-blocking opening-deduction warnings, and exact CSV/text quote exports. Calculate refreshes the committed quote without discarding unfinished Room Details edits.
 - **Result:** The 15 validation tests passed with `python3 test_validation.py`; `python test_validation.py` could not run because this environment has no `python` executable. Python 3 compilation, CSV/text formatting checks, Tk widget-construction smoke check, and diff whitespace checks passed.
+
+- **Entered by:** Abby
+- **Prompt:** Read `spec.md` and `app.py`; implement the exact 42-column CSV and text quote exports, add automated CSV/text formatting and room-state isolation tests in `test_validation.py`, run `python test_validation.py`, log the work, commit, and push.
+- **Changed:** Confirmed `app.py` already implements the specified CSV and text export behavior. Added regression tests that assert the exact CSV header, 42-field room/project records and values, the full text template, and that export results use only committed rooms rather than unfinished form values. No application code changes were needed.
+- **Result:** All 18 tests passed with `python3 test_validation.py`. The requested `python test_validation.py` command could not start because this environment has no `python` executable.

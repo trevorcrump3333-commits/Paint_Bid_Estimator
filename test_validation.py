@@ -1,9 +1,13 @@
 """Standard-library validation suite for the estimator calculation engine."""
 
+import csv
+import io
 import math
 import unittest
 from dataclasses import replace
+from types import SimpleNamespace
 
+from app import CSV_HEADER, PaintBidEstimatorApp
 from estimator import (
     NEW_DRYWALL,
     REPAINT,
@@ -402,6 +406,232 @@ class CalculationProperties(unittest.TestCase):
         self.assertEqual(second.length_ft, 14)
         self.assertEqual(edited_project.rooms[1].room, second)
         self.assertEqual(tuple(result.room for result in project.rooms), original_rooms)
+
+
+class ExportValidation(unittest.TestCase):
+    def setUp(self):
+        self.app = PaintBidEstimatorApp.__new__(PaintBidEstimatorApp)
+        self.settings = ProjectSettings()
+        self.room = RoomInput(
+            "Living",
+            10,
+            12,
+            8,
+            standard_doors=1,
+            standard_windows=2,
+            trim_linear_ft=20,
+            paint_trim=True,
+        )
+        self.project = calculate_project(self.settings, [self.room])
+
+    def test_csv_export_uses_exact_42_column_schema_and_record_format(self):
+        expected_header = (
+            "Record Type",
+            "Project Name",
+            "Room Name",
+            "Length (ft)",
+            "Width (ft)",
+            "Ceiling Height (ft)",
+            "Include Ceiling",
+            "Surface Condition",
+            "Finish Coats (count)",
+            "Standard Doors (count)",
+            "Standard Windows (count)",
+            "Trim Linear Feet (ft)",
+            "Paint Trim",
+            "Primer Cost per Gallon (USD/gal)",
+            "Finish Paint Cost per Gallon (USD/gal)",
+            "Finish 5-Gallon Bucket Discount (USD/bucket)",
+            "Labor Rate (USD/hr)",
+            "Waste Factor (%)",
+            "Gross Wall Area (sq ft)",
+            "Opening Deductions (sq ft)",
+            "Net Wall Area (sq ft)",
+            "Ceiling Area (sq ft)",
+            "Total Paintable Area (sq ft)",
+            "Primer Gallons (gal)",
+            "Finish Gallons (gal)",
+            "Room Labor Hours (hr)",
+            "Room Labor Cost (USD)",
+            "Project Gross Wall Area (sq ft)",
+            "Project Opening Deductions (sq ft)",
+            "Project Net Wall Area (sq ft)",
+            "Project Ceiling Area (sq ft)",
+            "Project Total Paintable Area (sq ft)",
+            "Project Primer Gallons (gal)",
+            "Project Finish Gallons (gal)",
+            "Finish 5-Gallon Buckets (count)",
+            "Finish Single Gallons (count)",
+            "Primer Material Cost (USD)",
+            "Finish Material Cost (USD)",
+            "Total Material Cost (USD)",
+            "Total Labor Hours (hr)",
+            "Labor Cost (USD)",
+            "Bid Total (USD)",
+        )
+        self.assertEqual(CSV_HEADER, expected_header)
+        self.assertEqual(len(CSV_HEADER), 42)
+
+        room_row = PaintBidEstimatorApp._csv_room_row(
+            self.app, self.project, self.project.rooms[0]
+        )
+        expected_room = {field: "" for field in expected_header}
+        expected_room.update(
+            {
+                "Record Type": "Room",
+                "Project Name": "Unnamed Project",
+                "Room Name": "Living",
+                "Length (ft)": "10.00",
+                "Width (ft)": "12.00",
+                "Ceiling Height (ft)": "8.00",
+                "Include Ceiling": "No",
+                "Surface Condition": REPAINT,
+                "Finish Coats (count)": "2",
+                "Standard Doors (count)": "1",
+                "Standard Windows (count)": "2",
+                "Trim Linear Feet (ft)": "20.00",
+                "Paint Trim": "Yes",
+                "Primer Cost per Gallon (USD/gal)": "28.00",
+                "Finish Paint Cost per Gallon (USD/gal)": "45.00",
+                "Finish 5-Gallon Bucket Discount (USD/bucket)": "15.00",
+                "Labor Rate (USD/hr)": "55.00",
+                "Waste Factor (%)": "10.0",
+                "Gross Wall Area (sq ft)": "352.00",
+                "Opening Deductions (sq ft)": "51.00",
+                "Net Wall Area (sq ft)": "301.00",
+                "Ceiling Area (sq ft)": "0.00",
+                "Total Paintable Area (sq ft)": "301.00",
+                "Primer Gallons (gal)": "0",
+                "Finish Gallons (gal)": "2",
+                "Room Labor Hours (hr)": "5.01",
+                "Room Labor Cost (USD)": "275.73",
+            }
+        )
+        self.assertEqual(room_row, expected_room)
+
+        project_row = PaintBidEstimatorApp._csv_project_row(self.app, self.project)
+        expected_project = {field: "" for field in expected_header}
+        expected_project.update(
+            {
+                "Record Type": "Project Total",
+                "Project Name": "Unnamed Project",
+                "Primer Cost per Gallon (USD/gal)": "28.00",
+                "Finish Paint Cost per Gallon (USD/gal)": "45.00",
+                "Finish 5-Gallon Bucket Discount (USD/bucket)": "15.00",
+                "Labor Rate (USD/hr)": "55.00",
+                "Waste Factor (%)": "10.0",
+                "Project Gross Wall Area (sq ft)": "352.00",
+                "Project Opening Deductions (sq ft)": "51.00",
+                "Project Net Wall Area (sq ft)": "301.00",
+                "Project Ceiling Area (sq ft)": "0.00",
+                "Project Total Paintable Area (sq ft)": "301.00",
+                "Project Primer Gallons (gal)": "0",
+                "Project Finish Gallons (gal)": "2",
+                "Finish 5-Gallon Buckets (count)": "0",
+                "Finish Single Gallons (count)": "2",
+                "Primer Material Cost (USD)": "0.00",
+                "Finish Material Cost (USD)": "90.00",
+                "Total Material Cost (USD)": "90.00",
+                "Total Labor Hours (hr)": "5.01",
+                "Labor Cost (USD)": "275.73",
+                "Bid Total (USD)": "365.73",
+            }
+        )
+        self.assertEqual(project_row, expected_project)
+
+        output = io.StringIO(newline="")
+        writer = csv.DictWriter(output, fieldnames=CSV_HEADER)
+        writer.writeheader()
+        writer.writerow(room_row)
+        writer.writerow(project_row)
+        records = list(csv.reader(io.StringIO(output.getvalue())))
+        self.assertEqual(records[0], list(expected_header))
+        self.assertEqual([len(record) for record in records], [42, 42, 42])
+        self.assertEqual(records[1], [expected_room[field] for field in expected_header])
+        self.assertEqual(records[2], [expected_project[field] for field in expected_header])
+
+    def test_text_export_matches_exact_section_template(self):
+        expected = (
+            "PAINT BID ESTIMATOR - CLIENT QUOTE\n"
+            "Project: Unnamed Project\n"
+            "\n"
+            "PROJECT / RATE SETTINGS\n"
+            "Primer cost: $28.00 USD/gal\n"
+            "Finish paint cost: $45.00 USD/gal\n"
+            "Finish 5-gallon bucket discount: $15.00 USD/bucket\n"
+            "Labor rate: $55.00 USD/hr\n"
+            "Waste / contingency: 10.0%\n"
+            "\n"
+            "ROOM DETAILS\n"
+            "Room: Living\n"
+            "Dimensions: 10.00 ft length x 12.00 ft width x 8.00 ft ceiling height\n"
+            "Include ceiling: No\n"
+            "Surface condition: Repaint (Good Condition)\n"
+            "Finish coats: 2 coats\n"
+            "Standard doors: 1 doors\n"
+            "Standard windows: 2 windows\n"
+            "Trim painting: Yes\n"
+            "Trim length: 20.00 linear ft\n"
+            "Gross wall area: 352.00 sq ft\n"
+            "Opening deductions: 51.00 sq ft\n"
+            "Net paintable wall area: 301.00 sq ft\n"
+            "Ceiling area: 0.00 sq ft\n"
+            "Total paintable area: 301.00 sq ft\n"
+            "Primer required: 0 gal\n"
+            "Finish paint required: 2 gal\n"
+            "Room labor: 5.01 hr\n"
+            "Room labor cost: $275.73 USD\n"
+            "\n"
+            "PROJECT TOTALS\n"
+            "Gross wall area: 352.00 sq ft\n"
+            "Opening deductions: 51.00 sq ft\n"
+            "Net paintable wall area: 301.00 sq ft\n"
+            "Ceiling area: 0.00 sq ft\n"
+            "Total paintable area: 301.00 sq ft\n"
+            "Primer required: 0 gal\n"
+            "Finish paint required: 2 gal\n"
+            "Finish 5-gallon buckets: 0 buckets\n"
+            "Finish single gallons: 2 gal\n"
+            "Primer material cost: $0.00 USD\n"
+            "Finish material cost: $90.00 USD\n"
+            "Total material cost: $90.00 USD\n"
+            "Total labor: 5.01 hr\n"
+            "Labor cost: $275.73 USD\n"
+            "BID TOTAL: $365.73 USD\n"
+        )
+        self.assertEqual(PaintBidEstimatorApp._text_quote(self.app, self.project), expected)
+
+    def test_export_uses_committed_rooms_not_unfinished_room_form(self):
+        self.app.rooms = [self.room]
+        self.app.project_field_widgets = {
+            label: None
+            for label in (
+                "Primer Cost per Gallon (USD/gal)",
+                "Finish Paint Cost per Gallon (USD/gal)",
+                "5-Gallon Bucket Discount (USD/bucket)",
+                "Labor Rate per Hour (USD/hr)",
+                "Waste / Contingency Factor (%)",
+            )
+        }
+        for field, value in {
+            "project_name": "",
+            "primer_price": "28.00",
+            "finish_price": "45.00",
+            "bucket_discount": "15.00",
+            "labor_rate": "55.00",
+            "waste_percent": "10.0",
+            "room_name": "Uncommitted Draft",
+            "length": "99",
+        }.items():
+            setattr(self.app, field, SimpleNamespace(get=lambda value=value: value))
+        result = PaintBidEstimatorApp._prepare_export(self.app)
+
+        self.assertEqual([room.name for room in self.app.rooms], ["Living"])
+        self.assertEqual([room.room.name for room in result.rooms], ["Living"])
+        self.assertNotIn("Uncommitted Draft", PaintBidEstimatorApp._text_quote(self.app, result))
+        row = PaintBidEstimatorApp._csv_room_row(self.app, result, result.rooms[0])
+        self.assertEqual(row["Room Name"], "Living")
+        self.assertEqual(row["Length (ft)"], "10.00")
 
 
 if __name__ == "__main__":
