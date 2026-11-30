@@ -3,6 +3,11 @@
 ## 2026-11-30
 
 - **Entered by:** Graham Johnson
+- **Prompt:** Read `spec.md`; without writing application code, expand Outputs and Team workflow to define the exact layout/columns of exported `.txt` and `.csv` client quote files and concrete definition-of-done acceptance criteria for each team member's Part 2 deliverables. Log the work, commit, and push.
+- **Changed:** Expanded `spec.md` with an exact 42-column CSV schema, room and project-total record rules, value formatting, and a text quote template with fixed sections and line order. Added Part 2 ownership and measurable acceptance criteria for Graham Johnson (estimator), Abby (UI/exports), and Trevor Crump (integration/tests/final acceptance). No application code was changed.
+- **Result:** Documentation review and diff checks passed; changes committed and pushed.
+
+- **Entered by:** Graham Johnson
 - **Prompt:** Pull the latest changes from GitHub, read `spec.md`, and without writing application code, expand the Validation plan by adding a fourth hand-worked test case for a multi-coat high-ceiling room with custom rates, plus concrete edge cases for zero openings, deductions larger than wall area, and zero-area input handling. Log the work, commit, and push.
 - **Changed:** Pulled the latest `main` from GitHub. Added a fully calculated high-ceiling New Drywall case with custom material/labor rates, three finish coats, waste, and trim, plus the three requested edge cases and expected UI/calculation behavior. Updated this prompt log. No application code was changed.
 - **Result:** Worked as requested; documentation-only changes were reviewed, committed, and pushed.

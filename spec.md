@@ -221,8 +221,75 @@ Show gross wall area, opening deductions, net paintable wall area, ceiling area,
 - Labor hours: 2 decimal places.
 - Currency: 2 decimal places with a `$` prefix.
 - Negative project values must never be displayed.
-- CSV exports include project name, room name, dimensions, ceiling, condition, finish coats, doors, windows, trim feet, paint trim, gross wall sq ft, opening deduction sq ft, net wall sq ft, ceiling sq ft, total paintable sq ft, primer gallons, finish gallons, room labor hr, and project totals in a final summary row.
-- Text exports contain project name, project/rate settings, room-by-room itemized calculations, material/labor totals, and bid total.
+- Both client quote formats include all committed rooms in their current list order and the latest valid project settings. They exclude uncommitted Room Details form values. A blank project name is exported as `Unnamed Project`.
+- Export the selected path exactly as chosen; do not append or replace its extension. CSV uses UTF-8, comma delimiters, and standard CSV quoting, with no title or explanatory rows before its header. Text uses UTF-8 and the exact section and line order below.
+
+### CSV Client Quote
+The first record is this exact header row, with the columns in this order:
+
+```csv
+Record Type,Project Name,Room Name,Length (ft),Width (ft),Ceiling Height (ft),Include Ceiling,Surface Condition,Finish Coats (count),Standard Doors (count),Standard Windows (count),Trim Linear Feet (ft),Paint Trim,Primer Cost per Gallon (USD/gal),Finish Paint Cost per Gallon (USD/gal),Finish 5-Gallon Bucket Discount (USD/bucket),Labor Rate (USD/hr),Waste Factor (%),Gross Wall Area (sq ft),Opening Deductions (sq ft),Net Wall Area (sq ft),Ceiling Area (sq ft),Total Paintable Area (sq ft),Primer Gallons (gal),Finish Gallons (gal),Room Labor Hours (hr),Room Labor Cost (USD),Project Gross Wall Area (sq ft),Project Opening Deductions (sq ft),Project Net Wall Area (sq ft),Project Ceiling Area (sq ft),Project Total Paintable Area (sq ft),Project Primer Gallons (gal),Project Finish Gallons (gal),Finish 5-Gallon Buckets (count),Finish Single Gallons (count),Primer Material Cost (USD),Finish Material Cost (USD),Total Material Cost (USD),Total Labor Hours (hr),Labor Cost (USD),Bid Total (USD)
+```
+
+- After the header, write one `Room` record per committed room, in room-list order, followed by exactly one `Project Total` record. Every record has exactly the header's 42 fields.
+- `Room` records populate the project name and settings, that room's inputs and calculations, and its room labor cost. Leave all `Project ...` area/gallon columns and the project bucket, single-gallon, material-cost, total-labor, labor-cost, and bid-total columns empty.
+- The `Project Total` record populates the project name and settings and all project-level area, gallon, bucket, material-cost, labor, and bid-total columns. Leave room name, room input, and room calculation columns empty.
+- Use `Yes` or `No` for both boolean columns and the exact Surface Condition choices from Inputs. Counts and gallons are base-10 whole numbers; dimensions, trim feet, areas, waste, and labor hours use the precision specified above. Currency fields are decimal numbers with two places and no `$` sign; units are provided by the header. Leave only the inapplicable columns described above empty.
+
+### Text Client Quote
+Write one human-readable quote with these sections and lines in this order; omit angle-bracketed descriptions and substitute the calculated value. Keep the labels, capitalization, and ordering shown:
+
+```text
+PAINT BID ESTIMATOR - CLIENT QUOTE
+Project: <project name or Unnamed Project>
+
+PROJECT / RATE SETTINGS
+Primer cost: $<0.00> USD/gal
+Finish paint cost: $<0.00> USD/gal
+Finish 5-gallon bucket discount: $<0.00> USD/bucket
+Labor rate: $<0.00> USD/hr
+Waste / contingency: <0.0>%
+
+ROOM DETAILS
+Room: <room name>
+Dimensions: <0.00> ft length x <0.00> ft width x <0.00> ft ceiling height
+Include ceiling: <Yes or No>
+Surface condition: <exact condition choice>
+Finish coats: <integer> coats
+Standard doors: <integer> doors
+Standard windows: <integer> windows
+Trim painting: <Yes or No>
+Trim length: <0.00> linear ft
+Gross wall area: <0.00> sq ft
+Opening deductions: <0.00> sq ft
+Net paintable wall area: <0.00> sq ft
+Ceiling area: <0.00> sq ft
+Total paintable area: <0.00> sq ft
+Primer required: <integer> gal
+Finish paint required: <integer> gal
+Room labor: <0.00> hr
+Room labor cost: $<0.00> USD
+
+PROJECT TOTALS
+Gross wall area: <0.00> sq ft
+Opening deductions: <0.00> sq ft
+Net paintable wall area: <0.00> sq ft
+Ceiling area: <0.00> sq ft
+Total paintable area: <0.00> sq ft
+Primer required: <integer> gal
+Finish paint required: <integer> gal
+Finish 5-gallon buckets: <integer> buckets
+Finish single gallons: <integer> gal
+Primer material cost: $<0.00> USD
+Finish material cost: $<0.00> USD
+Total material cost: $<0.00> USD
+Total labor: <0.00> hr
+Labor cost: $<0.00> USD
+BID TOTAL: $<0.00> USD
+```
+
+- Repeat the `Room:` through `Room labor cost:` block once per committed room in room-list order. Separate room blocks and the settings/totals sections with one blank line. Do not insert room numbers or extra fields.
+- Use the stated units and precision literally, including for zero values. Use `Yes`/`No` for booleans and the exact Surface Condition choice. The project totals are aggregate calculations; do not sum or imply per-room paint material costs because finish bucket optimization is project-wide.
 - User-selected export paths may be `.csv` or `.txt`; do not add an extension automatically.
 
 ## Architecture and Modules
@@ -353,9 +420,13 @@ All expected values use feet (ft), square feet (sq ft), gallons (gal), linear fe
 ## Team Workflow
 - Before starting a task, read `spec.md` and run `git pull`.
 - Do not write application code until this specification is complete and reviewed.
+- Part 2 deliverables and definition of done:
+  - **Graham Johnson — estimator and calculations (`estimator.py`):** Implement pure, Tkinter-independent geometry, paint quantities, bucket optimization, labor, and cost calculations using the formulas and rounding rules in this specification. Return structured room results and project totals; reject invalid inputs with field-specific `ValueError` messages. Done when each calculation produces the stated values for the Required Validation Cases, invalid input is rejected without silent substitutions, and the module performs no UI or file I/O.
+  - **Abby — application UI and exports (`app.py`):** Implement the specified Tkinter layout, room/project input workflows, validation presentation, quote display, and CSV/text save flows. Done when the specified focus, selection, add/edit/remove, warning, disabled-button, and cancel-dialog behaviors work; the displayed quote uses the specified units and precision; and exported files match the exact CSV header/record rules and text section/template above, including the final project totals.
+  - **Trevor Crump — integration, validation tests, and final acceptance (`test_validation.py` and end-to-end review):** Integrate the estimator and UI, maintain automated coverage for every Required Validation Case, Edge Case, and Property Check, and verify the completed application against Build Acceptance. Done when `python test_validation.py` passes, `python app.py` launches, a manual add/edit/remove/calculate/export walkthrough succeeds, both exported formats match this specification (including row/section order and project totals), and no third-party dependency is required.
 - Implement estimator logic and validation first, then wire it into Tkinter.
 - Add or update validation cases in `test_validation.py` for every calculation behavior change.
-- Run `python test_validation.py` after every code change before committing.
+- Run `python test_validation.py` after every application code change before committing. For documentation-only changes, review the changed specification and prompt log; no application test is required.
 - Do not fix unrelated pre-existing issues.
 - Keep `spec.md`, `AGENTS.md`, and `prompts.md` in sync with confirmed behavior.
 - Record every teammate prompt or agent action in `prompts.md` with the Git-configured user name, requested change, changed files, and result.
