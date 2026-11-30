@@ -36,6 +36,14 @@ Residential painting contractors and estimators often calculate room square foot
    - Standard Windows Count (integer >= 0; 15 sq ft deduction each)
    - Baseboard / Trim Linear Feet (ft >= 0; optional trim painting toggle)
 
+### Input Widgets
+- Use `ttk.Entry` widgets for project name, rates, waste factor, room name, dimensions, opening counts, and trim length. Store entry contents as text and parse/validate them before calculating or changing the room list.
+- Use `ttk.Checkbutton` for `Include Ceiling` and `Paint Trim`.
+- Use `ttk.Combobox(state="readonly")` for Surface Condition, with exactly `Repaint (Good Condition)` and `New Drywall / Bare Patch`, and for Finish Coats, with exactly `1`, `2`, and `3`.
+- Use a `ttk.Treeview` with single selection for the room list. Show Room Name, Length (ft), Width (ft), Ceiling Height (ft), and Total Paintable Area (sq ft) columns.
+- Numeric entry fields accept ordinary decimal notation where fractional values are allowed. Doors, windows, and finish coats accept whole numbers only. A blank trim-length entry means 0 linear ft; blank required dimensions, counts, or rate values are invalid.
+- On selecting a room in the Treeview, load its stored values into the room input widgets without changing the stored room until Add Room or Edit Room succeeds.
+
 ## Calculations
 1. **Gross Wall Area (sq ft):**
    $$\text{Gross Wall Area} = 2 \times (\text{Length} + \text{Width}) \times \text{Height}$$
@@ -132,17 +140,32 @@ $$
 - Geographic tax rules, sales tax, profit markup, discounts beyond the configured 5-gallon bucket discount, or subcontractor fees.
 - Interior/exterior distinctions, wall texture complexity, moving furniture, custom heights per wall, spraying, specialty coatings, wall repair beyond the declared prep condition, or bid e-signatures.
 
-## User Interface
-The application uses a standard Tkinter window with no required third-party packages.
+## Screens
+The application uses one standard Tkinter window and only the Python standard library. Build the interface with `ttk` widgets inside a padded root `ttk.Frame`; use a resizable two-column layout.
 
-### Window and Navigation
-- Provide a multi-room form, a quote panel, and `Calculate`, `Add Room`, `Edit Room`, `Remove Room`, `Export CSV`, and `Export Text` actions.
-- Use explicit units in all labels and visible numeric values.
-- Selecting a room row or list item loads that room into editable fields.
+### Main Window Layout
+- Set the window title to `Paint Bid Estimator`, its initial size to 1200 x 850 px, and its minimum size to 980 x 700 px.
+- Put the widgets in a root `ttk.Frame` with 12 px padding. Configure the root frame to fill the window; give rows 1 and 2 vertical expansion weight and both columns expansion weight 1.
+- Place a `Project & Rates` `ttk.LabelFrame` in grid row 0, spanning both columns. Arrange its six fields in three equal-width columns and two rows, in row-major order: Project / Client Name, Primer Cost per Gallon (USD/gal), Finish Paint Cost per Gallon (USD/gal), 5-Gallon Bucket Discount (USD/bucket), Labor Rate per Hour (USD/hr), Waste / Contingency Factor (%). For each field, put its label directly above its `ttk.Entry`; each field occupies one grid column.
+- Place a `Room Details` `ttk.LabelFrame` in row 1, column 0. Use a two-column grid with one label in column 0 and its widget in column 1 per row, in this order: Room Name (`ttk.Entry`); Length (ft) (`ttk.Entry`); Width (ft) (`ttk.Entry`); Ceiling Height (ft) (`ttk.Entry`); Include Ceiling (`ttk.Checkbutton`); Surface Condition (`ttk.Combobox`, read-only); Finish Coats (`ttk.Combobox`, read-only); Standard Doors Count (`ttk.Entry`); Standard Windows Count (`ttk.Entry`); Baseboard / Trim Linear Feet (ft) (`ttk.Entry`); Paint Trim (`ttk.Checkbutton`). Put each checkbox in column 1. Put `Add Room` and `Edit Room` `ttk.Button`s side by side beneath the fields, in that order.
+- Place a `Rooms` `ttk.LabelFrame` in row 1, column 1. Put the single-select `ttk.Treeview` described in Input Widgets at the top, with a vertical `ttk.Scrollbar` attached to its right edge. Put the `Remove Room` `ttk.Button` directly below the Treeview, left aligned.
+- Place a `Quote Summary` `ttk.LabelFrame` in row 2, spanning both columns. Arrange read-only label/value pairs in four equal-width columns, filling left-to-right and then top-to-bottom in this order: Gross Wall Area (sq ft), Opening Deductions (sq ft), Net Paintable Wall Area (sq ft), Ceiling Area (sq ft), Total Paintable Area (sq ft), Primer (gal), Finish Paint (gal), Finish 5-Gallon Buckets (count), Finish Single Gallons (count), Primer Material Cost (USD), Finish Material Cost (USD), Total Material Cost (USD), Total Labor Hours (hr), Labor Cost (USD), Bid Total (USD). Each pair has its label above its value. Show numeric values with the units and precision specified in Display and Export Formatting.
+- Place the action/status row in row 3, spanning both columns. In order, include `Calculate`, `Export CSV`, and `Export Text` `ttk.Button`s, followed by a left-aligned `ttk.Label` used for validation errors and non-blocking warnings. Keep this message visible until corrected input or a later action replaces it.
+- Expand the two main columns and the room-list/quote-summary rows when the window is resized. Do not allow the status message to cover or replace an input widget.
+
+### Keyboard and Focus Flow
+- On launch, focus the Room Name entry. Tab moves through the six Project & Rates entries in their visual row-major order, then through the Room Details widgets in the order listed above, then the Rooms Treeview, Add Room, Edit Room, Remove Room, Calculate, Export CSV, and Export Text. Shift+Tab traverses this sequence in reverse.
+- Space toggles a focused checkbutton. Arrow keys change a focused read-only combobox selection or move the Treeview selection. Return activates a focused button. Selecting a Treeview row loads it into the Room Details widgets; it does not save edits.
+- Return in a Room Details entry invokes Add Room when no existing room is selected, or Edit Room when a room is selected. The action follows the same validation rules as its button.
+- When validation fails, do not change the stored room or quote. Show the applicable message in the status label, focus the first invalid widget in the focus order, and select all text in that widget if it is an entry. Correcting a value and retrying clears or replaces the prior message.
+- After successful Add Room, clear the room fields to their defaults and focus Room Name. After successful Edit Room, retain the edited room as the selection and focus the Room Name entry. After successful Remove Room confirmation, select the next available room (or clear the room fields if none remain) and recalculate.
+
+### Screen Behavior
 - `Add Room` adds a room only after its values pass validation; room names must be unique within the project, ignoring leading/trailing whitespace and letter case.
-- `Edit Room` updates the selected room.
-- `Remove Room` removes only the selected room and recalculates totals after confirmation.
-- With no rooms, show 0.00 sq ft, 0 gal primer, 0 gal finish, 0.00 hr labor, and $0.00 material/labor/bid totals.
+- `Edit Room` updates only the selected room and only after validation succeeds. `Remove Room` removes only the selected room and recalculates totals after confirmation.
+- `Calculate` validates project settings and all active room values before refreshing the quote.
+- Export buttons are disabled or show a validation message unless at least one valid room exists.
+- Use explicit units in all labels and visible numeric values. With no rooms, show 0.00 sq ft, 0 gal primer, 0 gal finish, 0.00 hr labor, and $0.00 material/labor/bid totals.
 
 ### Project and Rate Fields
 - `Project / Client Name`: optional text; blank exports as `Unnamed Project`.
@@ -173,6 +196,15 @@ Show gross wall area, opening deductions, net paintable wall area, ceiling area,
 - Reject a bucket discount greater than 5 times the finish paint price.
 - Reject blank or duplicate room names.
 - For numeric parse failures, show the field name and accepted unit/range in a visible validation message.
+- Use these exact user-facing messages for the specified room validation failures:
+  - Negative Length: `Length (ft) must be greater than 0. Enter a positive number of feet.`
+  - Negative Width: `Width (ft) must be greater than 0. Enter a positive number of feet.`
+  - Negative Ceiling Height: `Ceiling Height (ft) must be greater than 0. Enter a positive number of feet.`
+  - Negative Standard Doors Count: `Standard Doors Count must be 0 or greater. Enter a whole number.`
+  - Negative Standard Windows Count: `Standard Windows Count must be 0 or greater. Enter a whole number.`
+  - Negative Baseboard / Trim Linear Feet: `Baseboard / Trim Linear Feet (ft) must be 0 or greater. Enter a non-negative number of feet.`
+  - Blank or whitespace-only Room Name: `Room Name is required. Enter a room name.`
+- If opening deductions exceed Gross Wall Area, show this non-blocking warning: `Opening deductions ({deduction} sq ft) exceed Gross Wall Area ({gross} sq ft). Net Paintable Wall Area is set to 0.00 sq ft.` Format both interpolated values to 2 decimal places. Preserve the existing clamp-to-zero calculation; this warning does not invalidate the room or prevent calculation/export.
 - Do not perform or display calculations until all required project and active room values are valid.
 - Clamp net paintable wall area to 0 sq ft when opening deductions exceed gross wall area.
 - Never silently substitute 0 for an invalid positive-length or required rate field.
