@@ -13,6 +13,11 @@
 - **Result:** The documented calculation cases, property-relevant aggregates, edge cases, exact specified room validation messages, settings validation, and Python syntax checks passed.
 
 - **Entered by:** Graham Johnson
+- **Prompt:** Read `spec.md` and `estimator.py`; create a standard-library-only `test_validation.py` covering all eight Required Validation Cases, all three Edge Cases, and the calculation Property Checks. Run the tests, log the work, commit, and push.
+- **Changed:** Added a `unittest` suite covering the eight specified calculations, the three edge-case scenarios (including field-specific zero-dimension errors), geometry and paint-rounding properties, bucket/material-cost formulas, project labor/bid aggregation, and room-input isolation.
+- **Result:** All 15 tests passed with `python3 test_validation.py`. The requested `python test_validation.py` command could not start because this environment has no `python` executable; Python 3 is available as `python3`.
+
+- **Entered by:** Graham Johnson
 - **Prompt:** Pull the latest changes from GitHub, read `spec.md`, and without writing application code, expand the Validation plan by adding a fourth hand-worked test case for a multi-coat high-ceiling room with custom rates, plus concrete edge cases for zero openings, deductions larger than wall area, and zero-area input handling. Log the work, commit, and push.
 - **Changed:** Pulled the latest `main` from GitHub. Added a fully calculated high-ceiling New Drywall case with custom material/labor rates, three finish coats, waste, and trim, plus the three requested edge cases and expected UI/calculation behavior. Updated this prompt log. No application code was changed.
 - **Result:** Worked as requested; documentation-only changes were reviewed, committed, and pushed.
