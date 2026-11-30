@@ -132,7 +132,12 @@ class PaintBidEstimatorApp:
             foreground=TEXT,
             font=("TkDefaultFont", 9),
         )
-        style.configure("Card.TLabel", background=PANEL_BG, foreground=TEXT)
+        style.configure(
+            "Card.TLabel",
+            background=PANEL_BG,
+            foreground=TEXT,
+            font=("TkDefaultFont", 8),
+        )
         style.configure(
             "BrandTitle.TLabel",
             background=NAVY,
@@ -156,7 +161,7 @@ class PaintBidEstimatorApp:
             "Card.TLabelframe.Label",
             background=PANEL_BG,
             foreground=NAVY,
-            font=("TkDefaultFont", 10, "bold"),
+            font=("TkDefaultFont", 9, "bold"),
         )
         style.configure(
             "TEntry",
@@ -197,7 +202,7 @@ class PaintBidEstimatorApp:
             foreground=PANEL_BG,
             bordercolor=PRIMARY,
             focuscolor="#93C5FD",
-            padding=(9, 3),
+            padding=(9, 2),
             font=("TkDefaultFont", 9, "bold"),
         )
         style.map(
@@ -215,7 +220,7 @@ class PaintBidEstimatorApp:
             foreground=TEXT,
             bordercolor=PANEL_BORDER,
             focuscolor="#93C5FD",
-            padding=(9, 3),
+            padding=(9, 2),
             font=("TkDefaultFont", 9, "bold"),
         )
         style.map(
@@ -256,7 +261,7 @@ class PaintBidEstimatorApp:
             "QuoteValue.TLabel",
             background=PANEL_BG,
             foreground="#334155",
-            font=("TkDefaultFont", 10, "bold"),
+            font=("TkDefaultFont", 8, "bold"),
         )
         style.configure(
             "BidTotal.TFrame",
@@ -269,13 +274,13 @@ class PaintBidEstimatorApp:
             "BidTotalLabel.TLabel",
             background="#EFF6FF",
             foreground=NAVY,
-            font=("TkDefaultFont", 9, "bold"),
+            font=("TkDefaultFont", 8, "bold"),
         )
         style.configure(
             "BidTotalValue.TLabel",
             background="#EFF6FF",
             foreground=NAVY,
-            font=("TkDefaultFont", 12, "bold"),
+            font=("TkDefaultFont", 9, "bold"),
         )
         style.configure("Status.TLabel", background=WINDOW_BG, foreground=TEXT)
 
@@ -319,9 +324,9 @@ class PaintBidEstimatorApp:
         content.rowconfigure(2, weight=2)
 
         project = ttk.LabelFrame(
-            content, text="Project & Rates", padding=(8, 4), style="Card.TLabelframe"
+            content, text="Project & Rates", padding=(8, 2), style="Card.TLabelframe"
         )
-        project.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 5))
+        project.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 3))
         for column in range(3):
             project.columnconfigure(column, weight=1, uniform="rates")
         project_fields = (
@@ -340,21 +345,21 @@ class PaintBidEstimatorApp:
                 column=index % 3,
                 sticky="ew",
                 padx=6,
-                pady=2,
+                pady=1,
             )
             field.columnconfigure(0, weight=1)
             ttk.Label(field, text=label, style="Card.TLabel").grid(
                 row=0, column=0, sticky="w"
             )
             entry = ttk.Entry(field, textvariable=variable)
-            entry.grid(row=1, column=0, sticky="ew", pady=(1, 0))
+            entry.grid(row=1, column=0, sticky="ew", pady=(0, 0))
             self.project_field_widgets[label] = entry
             self.project_entries.append(entry)
 
         details = ttk.LabelFrame(
-            content, text="Room Details", padding=(8, 3), style="Card.TLabelframe"
+            content, text="Room Details", padding=(8, 0), style="Card.TLabelframe"
         )
-        details.grid(row=1, column=0, sticky="nsew", padx=(0, 4), pady=(0, 5))
+        details.grid(row=1, column=0, sticky="nsew", padx=(0, 4), pady=(0, 0))
         details.columnconfigure(1, weight=1)
         room_fields = (
             ("Room Name", self.room_name, "entry"),
@@ -377,7 +382,7 @@ class PaintBidEstimatorApp:
                     column=0,
                     sticky="w",
                     padx=(2, 8),
-                    pady=1,
+                    pady=0,
                 )
             if kind == "entry":
                 widget = ttk.Entry(details, textvariable=variable)
@@ -404,12 +409,12 @@ class PaintBidEstimatorApp:
                     state="readonly",
                     width=8,
                 )
-            widget.grid(row=row, column=1, sticky="ew", pady=1)
+            widget.grid(row=row, column=1, sticky="ew", pady=0)
             self.room_widgets.append(widget)
 
         room_actions = ttk.Frame(details)
         room_actions.grid(
-            row=len(room_fields), column=0, columnspan=2, sticky="ew", pady=(3, 0)
+            row=len(room_fields), column=0, columnspan=2, sticky="ew", pady=(0, 0)
         )
         room_actions.columnconfigure((0, 1), weight=1)
         room_actions.configure(style="Card.TFrame")
@@ -476,9 +481,9 @@ class PaintBidEstimatorApp:
         self.remove_button.grid(row=1, column=0, sticky="w", pady=(3, 0))
 
         summary = ttk.LabelFrame(
-            content, text="Quote Summary", padding=(8, 3), style="Card.TLabelframe"
+            content, text="Quote Summary", padding=(8, 0), style="Card.TLabelframe"
         )
-        summary.grid(row=2, column=0, columnspan=2, sticky="nsew", pady=(0, 5))
+        summary.grid(row=2, column=0, columnspan=2, sticky="nsew", pady=(0, 0))
         for column in range(4):
             summary.columnconfigure(column, weight=1, uniform="summary")
         summary_fields = (
@@ -503,14 +508,14 @@ class PaintBidEstimatorApp:
             field = ttk.Frame(
                 summary,
                 style="BidTotal.TFrame" if bid_total else "Card.TFrame",
-                padding=(4, 1) if bid_total else 0,
+                padding=(4, 0) if bid_total else 0,
             )
             field.grid(
                 row=index // 4,
                 column=index % 4,
                 sticky="nsew",
                 padx=6,
-                pady=1,
+                pady=0,
             )
             label_style = "BidTotalLabel.TLabel" if bid_total else "Card.TLabel"
             value_style = "BidTotalValue.TLabel" if bid_total else "QuoteValue.TLabel"
@@ -520,7 +525,7 @@ class PaintBidEstimatorApp:
             value = tk.StringVar()
             self.summary_vars[key] = value
             ttk.Label(field, textvariable=value, style=value_style).grid(
-                row=1, column=0, sticky="w", pady=(1, 0)
+                row=1, column=0, sticky="w", pady=(0, 0)
             )
 
         actions = ttk.Frame(content, style="App.TFrame")
