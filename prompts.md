@@ -3,6 +3,11 @@
 ## 2026-11-30
 
 - **Entered by:** Graham Johnson
+- **Prompt:** Commit `chats/graham-chat-1.md` and `chats/graham-chat-2.md` and push them to GitHub; clarified that `chat.json` was the supplied source and approved committing a sanitized version.
+- **Changed:** Sanitized `chat.json` to retain the visible user prompts and assistant replies while omitting internal/tool records and local absolute paths. No `chats/` Markdown files were present.
+- **Result:** Sanitized JSON parsing, structure, path-removal, and diff checks passed.
+
+- **Entered by:** Graham Johnson
 - **Prompt:** Read `spec.md`; without writing application code, expand Outputs and Team workflow to define the exact layout/columns of exported `.txt` and `.csv` client quote files and concrete definition-of-done acceptance criteria for each team member's Part 2 deliverables. Log the work, commit, and push.
 - **Changed:** Expanded `spec.md` with an exact 42-column CSV schema, room and project-total record rules, value formatting, and a text quote template with fixed sections and line order. Added Part 2 ownership and measurable acceptance criteria for Graham Johnson (estimator), Abby (UI/exports), and Trevor Crump (integration/tests/final acceptance). No application code was changed.
 - **Result:** Documentation review and diff checks passed; changes committed and pushed.
