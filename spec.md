@@ -143,6 +143,12 @@ $$
 ## Screens
 The application uses one standard Tkinter window and only the Python standard library. Build the interface with `ttk` widgets inside a padded root `ttk.Frame`; use a resizable two-column layout.
 
+### Visual Styling
+- Place a non-focusable brand strip above the existing padded content frame. Show `PAINT BID ESTIMATOR`, the subtitle `Residential Interior & Drywall Takeoff`, and a horizontal five-chip paint-swatch accent drawn with `tk.Canvas`. The content frame retains its existing row/column layout and 12 px padding.
+- Use a cool-gray window background (`#F1F5F9`), white card panels (`#FFFFFF`) with slate borders (`#CBD5E1`), deep slate-blue section headings (`#1E3A5F`), and charcoal body text (`#0F172A`).
+- Style Add Room and Calculate as blue primary actions (`#2563EB`) with white text. Use soft slate-gray (`#E2E8F0`) for secondary actions.
+- Alternate light backgrounds in the Rooms Treeview. Highlight the Bid Total label/value in a pale-blue card with bold navy text.
+
 ### Main Window Layout
 - Set the window title to `Paint Bid Estimator`, its initial size to 1200 x 850 px, and its minimum size to 980 x 700 px.
 - Put the widgets in a root `ttk.Frame` with 12 px padding. Configure the root frame to fill the window; give rows 1 and 2 vertical expansion weight and both columns expansion weight 1.

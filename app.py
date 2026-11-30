@@ -61,6 +61,15 @@ CSV_HEADER = (
     "Bid Total (USD)",
 )
 
+WINDOW_BG = "#F1F5F9"
+PANEL_BG = "#FFFFFF"
+PANEL_BORDER = "#CBD5E1"
+NAVY = "#1E3A5F"
+TEXT = "#0F172A"
+PRIMARY = "#2563EB"
+SECONDARY = "#E2E8F0"
+MUTED_TEXT = "#64748B"
+
 
 class FormValidationError(ValueError):
     def __init__(self, message: str, widget: tk.Widget):
@@ -74,8 +83,11 @@ class PaintBidEstimatorApp:
         self.root.title("Paint Bid Estimator")
         self.root.geometry("1200x850")
         self.root.minsize(980, 700)
+        self.root.configure(background=WINDOW_BG)
         self.root.columnconfigure(0, weight=1)
-        self.root.rowconfigure(0, weight=1)
+        self.root.rowconfigure(0, weight=0)
+        self.root.rowconfigure(1, weight=1)
+        self._configure_styles()
 
         self.project_name = tk.StringVar()
         self.primer_price = tk.StringVar(value="28.00")
@@ -108,16 +120,208 @@ class PaintBidEstimatorApp:
         self._set_empty_summary()
         self.root.after_idle(self.room_entries["Room Name"].focus_set)
 
+    def _configure_styles(self) -> None:
+        style = ttk.Style(self.root)
+        style.theme_use("clam")
+        style.configure("App.TFrame", background=WINDOW_BG)
+        style.configure("Card.TFrame", background=PANEL_BG)
+        style.configure("Brand.TFrame", background=NAVY)
+        style.configure(
+            "TLabel",
+            background=WINDOW_BG,
+            foreground=TEXT,
+            font=("TkDefaultFont", 9),
+        )
+        style.configure("Card.TLabel", background=PANEL_BG, foreground=TEXT)
+        style.configure(
+            "BrandTitle.TLabel",
+            background=NAVY,
+            foreground=PANEL_BG,
+            font=("TkDefaultFont", 15, "bold"),
+        )
+        style.configure(
+            "BrandSubtitle.TLabel",
+            background=NAVY,
+            foreground="#DBEAFE",
+            font=("TkDefaultFont", 8),
+        )
+        style.configure(
+            "Card.TLabelframe",
+            background=PANEL_BG,
+            bordercolor=PANEL_BORDER,
+            borderwidth=1,
+            relief="solid",
+        )
+        style.configure(
+            "Card.TLabelframe.Label",
+            background=PANEL_BG,
+            foreground=NAVY,
+            font=("TkDefaultFont", 10, "bold"),
+        )
+        style.configure(
+            "TEntry",
+            fieldbackground=PANEL_BG,
+            foreground=TEXT,
+            bordercolor=PANEL_BORDER,
+            insertcolor=TEXT,
+        )
+        style.configure(
+            "TCombobox",
+            fieldbackground=PANEL_BG,
+            background=PANEL_BG,
+            foreground=TEXT,
+            bordercolor=PANEL_BORDER,
+            arrowcolor=NAVY,
+        )
+        style.map(
+            "TCombobox",
+            fieldbackground=[("readonly", PANEL_BG), ("disabled", "#F8FAFC")],
+            foreground=[("disabled", MUTED_TEXT)],
+            selectbackground=[("readonly", PANEL_BG)],
+            selectforeground=[("readonly", TEXT)],
+        )
+        style.configure(
+            "Card.TCheckbutton",
+            background=PANEL_BG,
+            foreground=TEXT,
+            font=("TkDefaultFont", 9),
+        )
+        style.map(
+            "Card.TCheckbutton",
+            background=[("active", PANEL_BG)],
+            foreground=[("active", NAVY)],
+        )
+        style.configure(
+            "Primary.TButton",
+            background=PRIMARY,
+            foreground=PANEL_BG,
+            bordercolor=PRIMARY,
+            focuscolor="#93C5FD",
+            padding=(9, 3),
+            font=("TkDefaultFont", 9, "bold"),
+        )
+        style.map(
+            "Primary.TButton",
+            background=[
+                ("disabled", "#BFDBFE"),
+                ("pressed", "#1D4ED8"),
+                ("active", "#1D4ED8"),
+            ],
+            foreground=[("disabled", "#F8FAFC")],
+        )
+        style.configure(
+            "Secondary.TButton",
+            background=SECONDARY,
+            foreground=TEXT,
+            bordercolor=PANEL_BORDER,
+            focuscolor="#93C5FD",
+            padding=(9, 3),
+            font=("TkDefaultFont", 9, "bold"),
+        )
+        style.map(
+            "Secondary.TButton",
+            background=[
+                ("disabled", "#F1F5F9"),
+                ("pressed", "#CBD5E1"),
+                ("active", "#CBD5E1"),
+            ],
+            foreground=[("disabled", MUTED_TEXT)],
+        )
+        style.configure(
+            "Rooms.Treeview",
+            background=PANEL_BG,
+            fieldbackground=PANEL_BG,
+            foreground=TEXT,
+            bordercolor=PANEL_BORDER,
+            rowheight=22,
+            font=("TkDefaultFont", 9),
+        )
+        style.map(
+            "Rooms.Treeview",
+            background=[("selected", PRIMARY)],
+            foreground=[("selected", PANEL_BG)],
+        )
+        style.configure(
+            "Rooms.Treeview.Heading",
+            background=SECONDARY,
+            foreground=NAVY,
+            font=("TkDefaultFont", 9, "bold"),
+            relief="flat",
+        )
+        style.map(
+            "Rooms.Treeview.Heading",
+            background=[("active", PANEL_BORDER)],
+        )
+        style.configure(
+            "QuoteValue.TLabel",
+            background=PANEL_BG,
+            foreground="#334155",
+            font=("TkDefaultFont", 10, "bold"),
+        )
+        style.configure(
+            "BidTotal.TFrame",
+            background="#EFF6FF",
+            bordercolor="#BFDBFE",
+            borderwidth=1,
+            relief="solid",
+        )
+        style.configure(
+            "BidTotalLabel.TLabel",
+            background="#EFF6FF",
+            foreground=NAVY,
+            font=("TkDefaultFont", 9, "bold"),
+        )
+        style.configure(
+            "BidTotalValue.TLabel",
+            background="#EFF6FF",
+            foreground=NAVY,
+            font=("TkDefaultFont", 12, "bold"),
+        )
+        style.configure("Status.TLabel", background=WINDOW_BG, foreground=TEXT)
+
     def _build_layout(self) -> None:
-        content = ttk.Frame(self.root, padding=12)
-        content.grid(row=0, column=0, sticky="nsew")
+        brand = ttk.Frame(self.root, style="Brand.TFrame", padding=(16, 7))
+        brand.grid(row=0, column=0, sticky="ew")
+        brand.columnconfigure(0, weight=1)
+        ttk.Label(
+            brand,
+            text="PAINT BID ESTIMATOR",
+            style="BrandTitle.TLabel",
+        ).grid(row=0, column=0, sticky="w")
+        ttk.Label(
+            brand,
+            text="Residential Interior & Drywall Takeoff",
+            style="BrandSubtitle.TLabel",
+        ).grid(row=1, column=0, sticky="w", pady=(1, 0))
+        swatches = tk.Canvas(
+            brand,
+            width=142,
+            height=12,
+            background=NAVY,
+            borderwidth=0,
+            highlightthickness=0,
+            takefocus=0,
+        )
+        for index, color in enumerate(
+            (PRIMARY, "#60A5FA", "#94A3B8", PANEL_BORDER, PANEL_BG)
+        ):
+            left = index * 28
+            swatches.create_rectangle(
+                left, 1, left + 24, 10, fill=color, outline=color
+            )
+        swatches.grid(row=0, column=1, rowspan=2, sticky="e", padx=(12, 0))
+
+        content = ttk.Frame(self.root, padding=12, style="App.TFrame")
+        content.grid(row=1, column=0, sticky="nsew")
         content.columnconfigure(0, weight=1, uniform="main")
         content.columnconfigure(1, weight=1, uniform="main")
         content.rowconfigure(1, weight=3)
         content.rowconfigure(2, weight=2)
 
-        project = ttk.LabelFrame(content, text="Project & Rates", padding=8)
-        project.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 8))
+        project = ttk.LabelFrame(
+            content, text="Project & Rates", padding=(8, 4), style="Card.TLabelframe"
+        )
+        project.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 5))
         for column in range(3):
             project.columnconfigure(column, weight=1, uniform="rates")
         project_fields = (
@@ -130,23 +334,27 @@ class PaintBidEstimatorApp:
         )
         self.project_field_widgets: dict[str, ttk.Entry] = {}
         for index, (label, variable) in enumerate(project_fields):
-            field = ttk.Frame(project)
+            field = ttk.Frame(project, style="Card.TFrame")
             field.grid(
                 row=index // 3,
                 column=index % 3,
                 sticky="ew",
                 padx=6,
-                pady=4,
+                pady=2,
             )
             field.columnconfigure(0, weight=1)
-            ttk.Label(field, text=label).grid(row=0, column=0, sticky="w")
+            ttk.Label(field, text=label, style="Card.TLabel").grid(
+                row=0, column=0, sticky="w"
+            )
             entry = ttk.Entry(field, textvariable=variable)
-            entry.grid(row=1, column=0, sticky="ew", pady=(2, 0))
+            entry.grid(row=1, column=0, sticky="ew", pady=(1, 0))
             self.project_field_widgets[label] = entry
             self.project_entries.append(entry)
 
-        details = ttk.LabelFrame(content, text="Room Details", padding=(8, 5))
-        details.grid(row=1, column=0, sticky="nsew", padx=(0, 4), pady=(0, 8))
+        details = ttk.LabelFrame(
+            content, text="Room Details", padding=(8, 3), style="Card.TLabelframe"
+        )
+        details.grid(row=1, column=0, sticky="nsew", padx=(0, 4), pady=(0, 5))
         details.columnconfigure(1, weight=1)
         room_fields = (
             ("Room Name", self.room_name, "entry"),
@@ -164,14 +372,23 @@ class PaintBidEstimatorApp:
         self.room_widgets: list[tk.Widget] = []
         for row, (label, variable, kind) in enumerate(room_fields):
             if kind not in ("check",):
-                ttk.Label(details, text=label).grid(
-                    row=row, column=0, sticky="w", padx=(2, 8), pady=2
+                ttk.Label(details, text=label, style="Card.TLabel").grid(
+                    row=row,
+                    column=0,
+                    sticky="w",
+                    padx=(2, 8),
+                    pady=1,
                 )
             if kind == "entry":
                 widget = ttk.Entry(details, textvariable=variable)
                 self.room_entries[label] = widget
             elif kind == "check":
-                widget = ttk.Checkbutton(details, text=label, variable=variable)
+                widget = ttk.Checkbutton(
+                    details,
+                    text=label,
+                    variable=variable,
+                    style="Card.TCheckbutton",
+                )
             elif kind == "surface":
                 widget = ttk.Combobox(
                     details,
@@ -187,23 +404,35 @@ class PaintBidEstimatorApp:
                     state="readonly",
                     width=8,
                 )
-            widget.grid(row=row, column=1, sticky="ew", pady=2)
+            widget.grid(row=row, column=1, sticky="ew", pady=1)
             self.room_widgets.append(widget)
 
         room_actions = ttk.Frame(details)
         room_actions.grid(
-            row=len(room_fields), column=0, columnspan=2, sticky="ew", pady=(5, 0)
+            row=len(room_fields), column=0, columnspan=2, sticky="ew", pady=(3, 0)
         )
         room_actions.columnconfigure((0, 1), weight=1)
-        self.add_button = ttk.Button(room_actions, text="Add Room", command=self.add_room)
+        room_actions.configure(style="Card.TFrame")
+        self.add_button = ttk.Button(
+            room_actions,
+            text="Add Room",
+            command=self.add_room,
+            style="Primary.TButton",
+        )
         self.add_button.grid(row=0, column=0, sticky="ew", padx=(0, 4))
         self.edit_button = ttk.Button(
-            room_actions, text="Edit Room", command=self.edit_room, state="disabled"
+            room_actions,
+            text="Edit Room",
+            command=self.edit_room,
+            state="disabled",
+            style="Secondary.TButton",
         )
         self.edit_button.grid(row=0, column=1, sticky="ew", padx=(4, 0))
 
-        rooms_frame = ttk.LabelFrame(content, text="Rooms", padding=(8, 5))
-        rooms_frame.grid(row=1, column=1, sticky="nsew", padx=(4, 0), pady=(0, 8))
+        rooms_frame = ttk.LabelFrame(
+            content, text="Rooms", padding=(8, 3), style="Card.TLabelframe"
+        )
+        rooms_frame.grid(row=1, column=1, sticky="nsew", padx=(4, 0), pady=(0, 5))
         rooms_frame.rowconfigure(0, weight=1)
         rooms_frame.columnconfigure(0, weight=1)
         columns = (
@@ -218,7 +447,10 @@ class PaintBidEstimatorApp:
             columns=columns,
             show="headings",
             selectmode="browse",
+            style="Rooms.Treeview",
         )
+        self.tree.tag_configure("room-even", background=PANEL_BG)
+        self.tree.tag_configure("room-odd", background="#F8FAFC")
         headings = (
             ("room_name", "Room Name", 150),
             ("length", "Length (ft)", 90),
@@ -239,11 +471,14 @@ class PaintBidEstimatorApp:
             text="Remove Room",
             command=self.remove_room,
             state="disabled",
+            style="Secondary.TButton",
         )
-        self.remove_button.grid(row=1, column=0, sticky="w", pady=(5, 0))
+        self.remove_button.grid(row=1, column=0, sticky="w", pady=(3, 0))
 
-        summary = ttk.LabelFrame(content, text="Quote Summary", padding=(8, 5))
-        summary.grid(row=2, column=0, columnspan=2, sticky="nsew", pady=(0, 8))
+        summary = ttk.LabelFrame(
+            content, text="Quote Summary", padding=(8, 3), style="Card.TLabelframe"
+        )
+        summary.grid(row=2, column=0, columnspan=2, sticky="nsew", pady=(0, 5))
         for column in range(4):
             summary.columnconfigure(column, weight=1, uniform="summary")
         summary_fields = (
@@ -264,27 +499,37 @@ class PaintBidEstimatorApp:
             ("Bid Total (USD)", "bid_total"),
         )
         for index, (label, key) in enumerate(summary_fields):
-            field = ttk.Frame(summary)
+            bid_total = key == "bid_total"
+            field = ttk.Frame(
+                summary,
+                style="BidTotal.TFrame" if bid_total else "Card.TFrame",
+                padding=(4, 1) if bid_total else 0,
+            )
             field.grid(
                 row=index // 4,
                 column=index % 4,
                 sticky="nsew",
                 padx=6,
-                pady=3,
+                pady=1,
             )
-            ttk.Label(field, text=label, wraplength=230).grid(
+            label_style = "BidTotalLabel.TLabel" if bid_total else "Card.TLabel"
+            value_style = "BidTotalValue.TLabel" if bid_total else "QuoteValue.TLabel"
+            ttk.Label(field, text=label, wraplength=230, style=label_style).grid(
                 row=0, column=0, sticky="w"
             )
             value = tk.StringVar()
             self.summary_vars[key] = value
-            ttk.Label(field, textvariable=value, font=("TkDefaultFont", 10, "bold")).grid(
+            ttk.Label(field, textvariable=value, style=value_style).grid(
                 row=1, column=0, sticky="w", pady=(1, 0)
             )
 
-        actions = ttk.Frame(content)
+        actions = ttk.Frame(content, style="App.TFrame")
         actions.grid(row=3, column=0, columnspan=2, sticky="ew")
         self.calculate_button = ttk.Button(
-            actions, text="Calculate", command=self.calculate
+            actions,
+            text="Calculate",
+            command=self.calculate,
+            style="Primary.TButton",
         )
         self.calculate_button.pack(side="left", padx=(0, 6))
         self.export_csv_button = ttk.Button(
@@ -292,6 +537,7 @@ class PaintBidEstimatorApp:
             text="Export CSV",
             command=self.export_csv,
             state="disabled",
+            style="Secondary.TButton",
         )
         self.export_csv_button.pack(side="left", padx=(0, 6))
         self.export_text_button = ttk.Button(
@@ -299,9 +545,12 @@ class PaintBidEstimatorApp:
             text="Export Text",
             command=self.export_text,
             state="disabled",
+            style="Secondary.TButton",
         )
         self.export_text_button.pack(side="left", padx=(0, 10))
-        self.status_label = ttk.Label(actions, textvariable=self.status, anchor="w")
+        self.status_label = ttk.Label(
+            actions, textvariable=self.status, anchor="w", style="Status.TLabel"
+        )
         self.status_label.pack(side="left", fill="x", expand=True)
         self._refresh_action_states()
 
@@ -741,7 +990,9 @@ class PaintBidEstimatorApp:
     ) -> None:
         for item in self.tree.get_children():
             self.tree.delete(item)
-        for room_id, room_result in zip(self.room_ids, result.rooms):
+        for index, (room_id, room_result) in enumerate(
+            zip(self.room_ids, result.rooms)
+        ):
             room = room_result.room
             self.tree.insert(
                 "",
@@ -754,6 +1005,7 @@ class PaintBidEstimatorApp:
                     f"{room.ceiling_height_ft:.2f} ft",
                     f"{room_result.total_paintable_area_sq_ft:.2f} sq ft",
                 ),
+                tags=("room-even" if index % 2 == 0 else "room-odd",),
             )
         if selected_id and selected_id in self.room_ids:
             self.tree.selection_set(selected_id)

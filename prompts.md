@@ -63,3 +63,8 @@
 - **Prompt:** In `app.py`, tighten the vertical padding slightly so Add Room, Edit Room, and the bottom row of Quote Summary are completely visible without clipping on macOS. Run `python3 test_validation.py`, log this in `prompts.md`, commit, and push to GitHub.
 - **Changed:** Reduced vertical padding in Room Details, Rooms, and Quote Summary, including the room fields/action row and summary cells. Kept the specified 12 px outer padding unchanged.
 - **Result:** All 18 tests passed with `python3 test_validation.py`; `app.py` compiled, and a Tk geometry check at the 1200 x 850 launch size confirmed the room action buttons and Quote Summary bottom row fit within their panels.
+
+- **Entered by:** Trevor Crump
+- **Prompt:** Preserve the specified layout structure, widget types, focus flow, and validation/export behavior while giving `app.py` a modern blue, cool-gray, and white residential-painting aesthetic, including a branded Canvas-swatch header, striped Rooms list, and highlighted Bid Total. Keep the key controls fully visible, run `python3 test_validation.py`, log the work, commit, and push.
+- **Changed:** Added a separate branded header with five Canvas-drawn color chips, styled existing ttk widgets with the requested palette, striped Treeview rows, highlighted Bid Total, and tightened vertical spacing. Documented the visual styling in `spec.md`; did not change validation, export, or focus behavior.
+- **Result:** All 18 tests passed with `python3 test_validation.py`. Python compilation and a Tk smoke check passed, including palette/style assertions, room-row striping, unchanged tab order, and visibility of the room action buttons and Quote Summary bottom row at the 1200 x 850 launch size.
