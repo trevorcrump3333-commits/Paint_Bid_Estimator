@@ -53,3 +53,8 @@
 - **Prompt:** Read `spec.md` and `app.py`; implement the exact 42-column CSV and text quote exports, add automated CSV/text formatting and room-state isolation tests in `test_validation.py`, run `python test_validation.py`, log the work, commit, and push.
 - **Changed:** Confirmed `app.py` already implements the specified CSV and text export behavior. Added regression tests that assert the exact CSV header, 42-field room/project records and values, the full text template, and that export results use only committed rooms rather than unfinished form values. No application code changes were needed.
 - **Result:** All 18 tests passed with `python3 test_validation.py`. The requested `python test_validation.py` command could not start because this environment has no `python` executable.
+
+- **Entered by:** Trevor Crump
+- **Prompt:** Pull the latest GitHub changes, run `python test_validation.py`, inspect all outputs, add a Validation Results section to `spec.md` covering all eight validation cases, property checks, and edge cases, log the work, commit, and push.
+- **Changed:** Pulled the latest `main`, ran the validation suite, recorded actual calculation outputs and match status for all eight required cases, summarized property-check and export results, and documented actual edge-case outputs and the limits of headless GUI validation in `spec.md`. Added this prompt-log entry. No application code was changed.
+- **Result:** `python` was unavailable in this environment, so the exact requested command could not start; `python3 test_validation.py` passed all 18 tests. Actual outputs matched all eight case expectations, all exercised property checks and edge cases passed, and the test suite's export checks passed.
