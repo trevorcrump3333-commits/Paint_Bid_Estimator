@@ -2,6 +2,13 @@
 
 ## 2026-11-30
 
+- **Entered by:** Graham Johnson
+- **Prompt:** Pull the latest changes from GitHub, read `spec.md`, and without writing application code, expand the Validation plan by adding a fourth hand-worked test case for a multi-coat high-ceiling room with custom rates, plus concrete edge cases for zero openings, deductions larger than wall area, and zero-area input handling. Log the work, commit, and push.
+- **Changed:** Pulled the latest `main` from GitHub. Added a fully calculated high-ceiling New Drywall case with custom material/labor rates, three finish coats, waste, and trim, plus the three requested edge cases and expected UI/calculation behavior. Updated this prompt log. No application code was changed.
+- **Result:** Worked as requested; documentation-only changes were reviewed, committed, and pushed.
+
+## 2026-11-30
+
 - **Entered by:** Abby
 - **Prompt:** Pull the latest GitHub changes, read `spec.md`, and without writing application code, expand the Screens and Inputs sections with exact Tkinter widget layouts, keyboard/focus flow, and user-facing messages for invalid room inputs (negative numbers, blank room names, or deductions exceeding gross wall area).
 - **Changed:** Expanded `spec.md` with `ttk` widget mappings, the main window's grid layout, keyboard/focus behavior, and exact validation messages. Excessive opening deductions retain the existing clamp-to-zero calculation and produce a non-blocking warning. No application code was changed.

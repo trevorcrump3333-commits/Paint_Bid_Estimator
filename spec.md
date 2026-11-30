@@ -283,23 +283,49 @@ All expected values use feet (ft), square feet (sq ft), gallons (gal), linear fe
    - Finish material cost at $45.00/gal and $15.00/bucket: $300.00 USD.
    - Labor: 21.80 hr.
 
-4. **Exact bucket boundary**
+4. **Multi-coat, high-ceiling room with custom rates**
+   - Inputs: one 18.00 ft long by 14.00 ft wide room with a 12.00 ft ceiling; include the ceiling; 1 door; 2 windows; New Drywall / Bare Patch; 3 finish coats; 15.0% waste; include 60.00 linear ft of trim painting.
+   - Custom rates: primer $32.50 USD/gal; finish paint $52.00 USD/gal; bucket discount $20.00 USD/bucket; labor $68.00 USD/hr.
+   - Gross wall area: `2 × (18.00 ft + 14.00 ft) × 12.00 ft = 768.00 sq ft`.
+   - Opening deduction: `(1 door × 21 sq ft) + (2 windows × 15 sq ft) = 51.00 sq ft`.
+   - Net wall area: `max(0 sq ft, 768.00 sq ft - 51.00 sq ft) = 717.00 sq ft`.
+   - Ceiling area: `18.00 ft × 14.00 ft = 252.00 sq ft`.
+   - Total paintable area: `717.00 sq ft + 252.00 sq ft = 969.00 sq ft`.
+   - Raw primer: `(969.00 sq ft ÷ 350 sq ft/gal) × (1 + 15.0% ÷ 100) = 3.18 gal`; round up to 4 gal.
+   - Raw finish: `(969.00 sq ft × 3 coats ÷ 375 sq ft/gal) × (1 + 15.0% ÷ 100) = 8.91 gal`; round up to 9 gal.
+   - Finish grouping: `9 gal ÷ 5 gal/bucket = 1 bucket` with `4 single gal` remaining.
+   - Primer cost: `4 gal × $32.50 USD/gal = $130.00 USD`.
+   - Finish cost: `1 bucket × (5 gal × $52.00 USD/gal - $20.00 USD/bucket) + 4 gal × $52.00 USD/gal = $448.00 USD`.
+   - Total material cost: `$130.00 USD + $448.00 USD = $578.00 USD`.
+   - Coating labor: `(969.00 sq ft ÷ 150 sq ft/hr) × (3 finish coats + 1 primer coat) = 25.84 hr`.
+   - Prep labor: `1.00 hr` for New Drywall / Bare Patch.
+   - Trim labor: `60.00 linear ft ÷ 40 linear ft/hr = 1.50 hr`.
+   - Total labor: `25.84 hr + 1.00 hr + 1.50 hr = 28.34 hr`.
+   - Labor cost: `28.34 hr × $68.00 USD/hr = $1,927.12 USD`.
+   - Bid total: `$578.00 USD + $1,927.12 USD = $2,505.12 USD`.
+
+5. **Exact bucket boundary**
    - Finish gallon total exactly 5 gal.
    - Grouping: 1 bucket of 5 gal and 0 singles.
    - Finish material cost at $45.00/gal and $15.00/bucket: $210.00 USD.
 
-5. **Opening deduction clamp**
+6. **Opening deduction clamp**
    - 10 ft length, 10 ft width, 8 ft height, no ceiling, 100 doors, repaint, 2 finish coats.
    - Gross wall: 320.00 sq ft; net wall: 0.00 sq ft; total: 0.00 sq ft.
    - Primer: 0 gal; finish: 0 gal; labor: 0.50 hr.
 
-6. **Trim labor**
+7. **Trim labor**
    - 10 ft length, 10 ft width, 8 ft height, no ceiling, no openings, repaint, 1 finish coat, 100.00 linear ft trim, trim painting included, 0% waste.
    - Area: 320.00 sq ft; painting: 2.13 hr; prep: 0.50 hr; trim: 2.50 hr; total: 5.13 hr.
 
-7. **Project aggregate finish gallons**
+8. **Project aggregate finish gallons**
    - Two 10 ft by 10 ft rooms at 8 ft height, no ceilings or openings, repaint, 1 finish coat, 10% waste.
    - Each room finish: 1 gal; project finish: 2 gal; no 5-gallon bucket is purchased.
+
+### Edge Cases
+- **Zero openings:** A 10.00 ft by 12.00 ft room with an 8.00 ft ceiling, no ceiling included, 0 doors, 0 windows, repaint, 2 finish coats, and 0% waste has 352.00 sq ft gross wall area, 0.00 sq ft deductions, 352.00 sq ft net wall area, 2 gal finish, and 5.19 hr labor. Zero opening counts are valid and do not produce a warning.
+- **Deductions larger than wall area:** A 10.00 ft by 10.00 ft room with an 8.00 ft ceiling, no ceiling included, 16 doors, 0 windows, repaint, and 2 finish coats has 320.00 sq ft gross wall area and 336.00 sq ft deductions. Show `Opening deductions (336.00 sq ft) exceed Gross Wall Area (320.00 sq ft). Net Paintable Wall Area is set to 0.00 sq ft.` Clamp net wall area and total paintable area to 0.00 sq ft; primer and finish are 0 gal, and repaint prep labor remains 0.50 hr. This warning is non-blocking.
+- **Zero-area input:** A room with Length 0.00 ft, Width 10.00 ft, and Ceiling Height 8.00 ft is invalid because each dimension must be greater than 0 ft. Reject the room without calculating or changing the committed room list or quote; show `Length (ft) must be greater than 0. Enter a positive number of feet.`, focus Length, and select its entry text. Apply the corresponding field-specific message and focus behavior if Width or Ceiling Height is 0 ft.
 
 ### Property Checks
 - Gross wall area equals `2 * (length + width) * height`.
